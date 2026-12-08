@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Contraseñas</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 520px;
+      margin: 3rem auto;
+      padding: 1.5rem;
+      background: #121212;
+      color: #f4f4f5;
+    }
+    .card {
+      background: #1e1e24;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #2e2e38;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.5rem;
+    }
+    .resultado-box {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 0.75rem;
+      font-size: 1.1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border-radius: 8px;
+      border: 1px solid #3f3f4e;
+      background: #121212;
+      color: #38bdf8;
+      letter-spacing: 0.05em;
+    }
+    .btn-copiar {
+      padding: 0 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid #3f3f4e;
+      border-radius: 8px;
+      background: #272730;
+      color: #f4f4f5;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-copiar:hover {
+      background: #3f3f4e;
+    }
+    .control-grupo {
+      margin-bottom: 1.25rem;
+    }
+    .label-flex {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+    .opciones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+    .btn-generar {
+      width: 100%;
+      padding: 0.8rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      background: #3b82f6;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-generar:hover {
+      background: #2563eb;
+    }
+    .error {
+      color: #f87171;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Generador de Contraseñas</h1>
+
+    <div class="resultado-box">
+      <input type="text" id="password-output" readonly />
+      <button type="button" class="btn-copiar" id="btn-copiar">Copiar</button>
+    </div>
+
+    <div class="control-grupo">
+      <div class="label-flex">
+        <label for="longitud">Longitud:</label>
+        <span id="longitud-valor">16</span>
+      </div>
+      <input type="range" id="longitud" min="6" max="32" value="16" />
+    </div>
+
+    <div class="opciones">
+      <label class="checkbox-label">
+        <input type="checkbox" id="mayusculas" checked /> Mayúsculas (A-Z)
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="minusculas" checked /> Minúsculas (a-z)
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="numeros" checked /> Números (0-9)
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="simbolos" checked /> Símbolos (!@#$)
+      </label>
+    </div>
+
+    <button type="button" class="btn-generar" id="btn-generar">
+      Generar nueva contraseña
+    </button>
+
+    <div id="mensaje-error" class="error"></div>
+  </div>
+
+  <script>
+    const output = document.getElementById('password-output');
+    const slider = document.getElementById('longitud');
+    const longitudValor = document.getElementById('longitud-valor');
+    const errorEl = document.getElementById('mensaje-error');
+    const btnCopiar = document.getElementById('btn-copiar');
+
+    const caracteres = {
+      mayusculas: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      minusculas: 'abcdefghijklmnopqrstuvwxyz',
+      numeros: '0123456789',
+      simbolos: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+    };
+
+    function generarPassword() {
+      errorEl.textContent = '';
+      let diccionario = '';
+
+      if (document.getElementById('mayusculas').checked) diccionario += caracteres.mayusculas;
+      if (document.getElementById('minusculas').checked) diccionario += caracteres.minusculas;
+      if (document.getElementById('numeros').checked) diccionario += caracteres.numeros;
+      if (document.getElementById('simbolos').checked) diccionario += caracteres.simbolos;
+
+      if (!diccionario) {
+        errorEl.textContent = 'Selecciona al menos un tipo de carácter.';
+        output.value = '';
+        return;
+      }
+
+      const longitud = parseInt(slider.value, 10);
+      const arrayAleatorio = new Uint32Array(longitud);
+      window.crypto.getRandomValues(arrayAleatorio);
+
+      let password = '';
+      for (let i = 0; i < longitud; i++) {
+        password += diccionario[arrayAleatorio[i] % diccionario.length];
+      }
+
+      output.value = password;
+    }
+
+    slider.addEventListener('input', () => {
+      longitudValor.textContent = slider.value;
+      generarPassword();
+    });
+
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', generarPassword);
+    });
+
+    document.getElementById('btn-generar').addEventListener('click', generarPassword);
+
+    btnCopiar.addEventListener('click', () => {
+      if (!output.value) return;
+      navigator.clipboard.writeText(output.value);
+      const textoOriginal = btnCopiar.textContent;
+      btnCopiar.textContent = '¡Copiado!';
+      setTimeout(() => {
+        btnCopiar.textContent = textoOriginal;
+      }, 1500);
+    });
+
+    // Generar una al cargar
+    generarPassword();
+  </script>
+</body>
+</html>
